@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>TOEIC 클라우드 단어장</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 엑셀(.xlsx) 내보내기용 SheetJS 라이브러리 -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -48,7 +47,6 @@
 
     <!-- [탭 1] 단어 목록 및 추가 -->
     <section id="view-list" class="space-y-4">
-      <!-- 빠른 단어 추가 폼 -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-700">새 단어 추가</h2>
@@ -70,7 +68,6 @@
         </button>
       </div>
 
-      <!-- 필터 및 가리기 컨트롤 -->
       <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/80 text-xs">
         <div class="flex items-center gap-1.5">
           <button onclick="setFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 font-bold">전체 (<span id="countAll">0</span>)</button>
@@ -83,44 +80,83 @@
         </div>
       </div>
 
-      <!-- 검색창 -->
       <input id="searchInput" oninput="renderList()" type="text" placeholder="저장된 영단어 또는 뜻 검색..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
 
-      <!-- 단어 리스트 출력 영역 -->
       <div id="wordListContainer" class="space-y-2.5">
         <div class="text-center py-12 text-slate-400 text-sm">단어를 불러오는 중입니다...</div>
       </div>
     </section>
 
     <!-- [탭 2] 플래시카드 -->
-    <section id="view-card" class="hidden space-y-4">
-      <div class="flex items-center justify-between text-xs text-slate-500 px-1">
-        <span>카드를 터치하면 뜻이 보입니다</span>
-        <span id="cardProgress" class="font-bold text-indigo-600">0 / 0</span>
+    <section id="view-card" class="hidden space-y-3.5">
+      <!-- 가리기 & 재생 상태 바 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/80 text-xs">
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleHide('word')" id="btnCardHideWord" class="px-2.5 py-1 rounded-md border border-slate-200 text-slate-600 font-medium">단어 가리기</button>
+          <button onclick="toggleHide('meaning')" id="btnCardHideMeaning" class="px-2.5 py-1 rounded-md border border-slate-200 text-slate-600 font-medium">뜻 가리기</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="playStatusText" class="font-semibold text-slate-500">대기 중</span>
+          <span id="cardProgress" class="font-bold text-indigo-600">0 / 0</span>
+        </div>
       </div>
 
+      <!-- 음원 플레이어 컨트롤 (Play / Stop / 반복 / 1곡 / 랜덤 / 간격) -->
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button onclick="startAutoPlay()" id="btnPlay" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+              ▶ Play (3회 자동)
+            </button>
+            <button onclick="stopAutoPlay()" id="btnStop" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+              ■ Stop
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+            <button onclick="setPlayMode('loop')" id="mode-loop" class="px-2.5 py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition" title="전체 반복">🔁 반복</button>
+            <button onclick="setPlayMode('single')" id="mode-single" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition" title="1곡 재생(현재 카드 반복)">🔂 1곡</button>
+            <button onclick="setPlayMode('shuffle')" id="mode-shuffle" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition" title="랜덤 재생">🔀 랜덤</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+          <span>재생 간격: 단어 3회 후 다음 카드</span>
+          <div class="flex items-center gap-1.5">
+            <label for="intervalSelect" class="font-medium text-slate-600">간격</label>
+            <select id="intervalSelect" onchange="updateInterval()" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-semibold">
+              <option value="900">0.9초</option>
+              <option value="1300" selected>1.3초</option>
+              <option value="1800">1.8초</option>
+              <option value="2500">2.5초</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 카드 본체 -->
       <div onclick="flipCard()" id="flashcardBox" class="perspective cursor-pointer select-none h-64">
         <div class="flip-card-inner relative w-full h-full">
           <!-- 앞면 (영단어) -->
           <div class="flip-front absolute inset-0 bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center justify-center p-6 text-center">
-            <span class="text-xs font-semibold text-indigo-500 mb-2">ENGLISH</span>
-            <p id="cardFrontWord" class="text-3xl font-extrabold text-slate-900 tracking-tight break-all">단어 없음</p>
-            <button onclick="event.stopPropagation(); speakCurrentCard()" class="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold hover:bg-indigo-100">
-              🔊 발음 듣기
+            <span class="text-xs font-semibold text-indigo-500 mb-2">ENGLISH (터치해서 뒤집기)</span>
+            <p id="cardFrontWord" class="text-3xl font-extrabold text-slate-900 tracking-tight break-all transition">단어 없음</p>
+            <button onclick="event.stopPropagation(); speakCurrentCardOnce()" class="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold hover:bg-indigo-100">
+              🔊 단어 1회 듣기
             </button>
           </div>
           <!-- 뒷면 (뜻) -->
           <div class="flip-back absolute inset-0 bg-indigo-600 text-white rounded-3xl shadow-md flex flex-col items-center justify-center p-6 text-center">
             <span class="text-xs font-semibold text-indigo-200 mb-2">MEANING</span>
-            <p id="cardBackMeaning" class="text-2xl font-bold leading-snug break-keep">뜻 없음</p>
+            <p id="cardBackMeaning" class="text-2xl font-bold leading-snug break-keep transition">뜻 없음</p>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-3 gap-2">
-        <button onclick="prevCard()" class="py-3 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50">← 이전</button>
+        <button onclick="manualPrevCard()" class="py-3 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50">← 이전</button>
         <button onclick="toggleCurrentCardMemorized()" id="btnCardMem" class="py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">암기 완료</button>
-        <button onclick="nextCard()" class="py-3 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50">다음 →</button>
+        <button onclick="manualNextCard()" class="py-3 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50">다음 →</button>
       </div>
     </section>
 
@@ -165,7 +201,7 @@
     </div>
   </div>
 
-  <!-- 기기 연동(동기화 ID) 모달 -->
+  <!-- 기기 연동 모달 -->
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
       <h3 class="font-bold text-base text-slate-900">휴대폰 ↔ 노트북 동기화 설정</h3>
@@ -198,7 +234,6 @@
     </div>
   </div>
 
-  <!-- Firebase SDK (모듈 방식) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -226,7 +261,42 @@
     let currentQuizWord = null;
     let unsubscribe = null;
 
-    // 실시간 DB 구독
+    // 플래시카드 자동 재생 상태
+    let isAutoPlaying = false;
+    let playMode = 'loop'; // 'loop' | 'single' | 'shuffle'
+    let repeatIntervalMs = 1300;
+    let playToken = 0;
+    let pendingTimer = null;
+    let lastRandomIndex = -1;
+
+    function clearPendingTimer() {
+      if (pendingTimer) {
+        clearTimeout(pendingTimer);
+        pendingTimer = null;
+      }
+    }
+
+    function setPlayStatus(text, isActive = false) {
+      const el = document.getElementById('playStatusText');
+      el.textContent = text;
+      el.className = isActive ? 'font-bold text-indigo-600' : 'font-semibold text-slate-500';
+    }
+
+    function updateHideButtons() {
+      const pairs = [
+        ['btnHideWord', hideWord],
+        ['btnCardHideWord', hideWord],
+        ['btnHideMeaning', hideMeaning],
+        ['btnCardHideMeaning', hideMeaning]
+      ];
+      pairs.forEach(([id, active]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('bg-slate-800', active);
+        el.classList.toggle('text-white', active);
+      });
+    }
+
     function subscribeWords() {
       if (unsubscribe) unsubscribe();
       const statusEl = document.getElementById('syncStatus');
@@ -236,12 +306,15 @@
       const q = query(colRef, orderBy('createdAt', 'desc'));
 
       unsubscribe = onSnapshot(q, (snapshot) => {
+        const prevIds = words.map(w => w.id).join(',');
         words = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        const nextIds = words.map(w => w.id).join(',');
+
         statusEl.textContent = `● 동기화됨 (${syncCode})`;
         statusEl.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200';
         updateCounts();
         renderList();
-        renderCard();
+        renderCard(prevIds !== nextIds);
       }, (error) => {
         console.error(error);
         statusEl.textContent = '● DB 규칙 확인 필요';
@@ -249,17 +322,140 @@
       });
     }
 
-    // 원어민 발음 출력 (TTS)
+    // TTS 단어 1회 재생 (Promise 반환, 뜻은 절대 읽지 않음)
+    function speakWordPromise(text, token) {
+      return new Promise((resolve) => {
+        if (!text || token !== playToken) return resolve();
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.95;
+
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(fallbackTimer);
+          resolve();
+        };
+
+        // 일부 모바일 브라우저에서 onend가 누락될 때를 대비한 안전 타임아웃
+        const fallbackTimer = setTimeout(done, Math.max(1200, text.length * 160 + 700));
+        utter.onend = done;
+        utter.onerror = done;
+
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (_) {
+          done();
+        }
+      });
+    }
+
+    function waitMs(ms, token) {
+      return new Promise((resolve) => {
+        if (token !== playToken) return resolve();
+        pendingTimer = setTimeout(() => {
+          pendingTimer = null;
+          resolve();
+        }, ms);
+      });
+    }
+
     window.speakText = function(text) {
       if (!text) return;
-      window.speechSynthesis.cancel();
+      try { window.speechSynthesis.cancel(); } catch (_) {}
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'en-US';
       utter.rate = 0.95;
       window.speechSynthesis.speak(utter);
     };
 
-    // 단어 1개 추가
+    window.stopAutoPlay = function() {
+      isAutoPlaying = false;
+      playToken++;
+      clearPendingTimer();
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      setPlayStatus('정지됨');
+      const btnPlay = document.getElementById('btnPlay');
+      if (btnPlay) {
+        btnPlay.classList.remove('ring-2', 'ring-indigo-300', 'bg-indigo-700');
+        btnPlay.classList.add('bg-indigo-600');
+      }
+    };
+
+    window.setPlayMode = function(mode) {
+      playMode = mode;
+      ['loop', 'single', 'shuffle'].forEach(m => {
+        const el = document.getElementById(`mode-${m}`);
+        el.className = m === mode
+          ? 'px-2.5 py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition'
+          : 'px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      });
+    };
+
+    window.updateInterval = function() {
+      const val = Number(document.getElementById('intervalSelect').value);
+      if (val > 0) repeatIntervalMs = val;
+    };
+
+    function pickNextIndex() {
+      if (words.length === 0) return 0;
+      if (playMode === 'single') return cardIndex;
+      if (playMode === 'shuffle') {
+        if (words.length === 1) return 0;
+        let next = Math.floor(Math.random() * words.length);
+        if (next === cardIndex || next === lastRandomIndex) {
+          next = (cardIndex + 1 + Math.floor(Math.random() * (words.length - 1))) % words.length;
+        }
+        lastRandomIndex = next;
+        return next;
+      }
+      return (cardIndex + 1) % words.length;
+    }
+
+    async function runAutoPlayLoop(token) {
+      while (isAutoPlaying && token === playToken && words.length > 0) {
+        if (cardIndex < 0 || cardIndex >= words.length) cardIndex = 0;
+        const current = words[cardIndex];
+        renderCard(false);
+
+        for (let rep = 1; rep <= 3; rep++) {
+          if (!isAutoPlaying || token !== playToken) return;
+          setPlayStatus(`재생 중 (${rep}/3)`, true);
+          await speakWordPromise(current.word, token);
+          if (!isAutoPlaying || token !== playToken) return;
+          if (rep < 3) {
+            await waitMs(Math.min(650, Math.round(repeatIntervalMs * 0.55)), token);
+          }
+        }
+
+        if (!isAutoPlaying || token !== playToken) return;
+        setPlayStatus('다음 카드 대기...', true);
+        await waitMs(repeatIntervalMs, token);
+        if (!isAutoPlaying || token !== playToken) return;
+
+        cardIndex = pickNextIndex();
+        renderCard(true);
+      }
+    }
+
+    window.startAutoPlay = function() {
+      if (words.length === 0) {
+        alert('먼저 단어를 추가해 주세요.');
+        return;
+      }
+      stopAutoPlay();
+      isAutoPlaying = true;
+      const token = playToken;
+      const btnPlay = document.getElementById('btnPlay');
+      btnPlay.classList.add('ring-2', 'ring-indigo-300', 'bg-indigo-700');
+      runAutoPlayLoop(token);
+    };
+
     window.addWord = async function() {
       const wordEl = document.getElementById('inputWord');
       const meaningEl = document.getElementById('inputMeaning');
@@ -270,16 +466,12 @@
         alert('영단어와 뜻을 모두 입력해 주세요.');
         return;
       }
-
       wordEl.value = '';
       meaningEl.value = '';
       wordEl.focus();
 
       await addDoc(collection(db, 'vocab_rooms', syncCode, 'words'), {
-        word,
-        meaning,
-        memorized: false,
-        createdAt: serverTimestamp()
+        word, meaning, memorized: false, createdAt: serverTimestamp()
       });
     };
 
@@ -287,11 +479,9 @@
       if (e.key === 'Enter') window.addWord();
     });
 
-    // 일괄 등록
     window.addBulkWords = async function() {
       const raw = document.getElementById('bulkTextarea').value.trim();
       if (!raw) return;
-
       const lines = raw.split('\n');
       const colRef = collection(db, 'vocab_rooms', syncCode, 'words');
       let count = 0;
@@ -302,12 +492,7 @@
           const word = parts[0].trim();
           const meaning = parts.slice(1).join('-').trim();
           if (word && meaning) {
-            await addDoc(colRef, {
-              word,
-              meaning,
-              memorized: false,
-              createdAt: serverTimestamp()
-            });
+            await addDoc(colRef, { word, meaning, memorized: false, createdAt: serverTimestamp() });
             count++;
           }
         }
@@ -317,7 +502,6 @@
       alert(`${count}개의 단어가 클라우드에 저장되었습니다.`);
     };
 
-    // 단어 수정 모달 열기 및 저장
     window.openEditModal = function(id) {
       const target = words.find(w => w.id === id);
       if (!target) return;
@@ -328,69 +512,39 @@
       document.getElementById('editWordInput').focus();
     };
 
-    window.closeEditModal = function() {
-      document.getElementById('editModal').classList.add('hidden');
-    };
+    window.closeEditModal = () => document.getElementById('editModal').classList.add('hidden');
 
     window.saveEditedWord = async function() {
       const id = document.getElementById('editWordId').value;
       const newWord = document.getElementById('editWordInput').value.trim();
       const newMeaning = document.getElementById('editMeaningInput').value.trim();
-
-      if (!newWord || !newMeaning) {
-        alert('영단어와 뜻을 모두 입력해 주세요.');
-        return;
-      }
-
-      const docRef = doc(db, 'vocab_rooms', syncCode, 'words', id);
-      await updateDoc(docRef, {
-        word: newWord,
-        meaning: newMeaning
-      });
+      if (!newWord || !newMeaning) return alert('영단어와 뜻을 모두 입력해 주세요.');
+      await updateDoc(doc(db, 'vocab_rooms', syncCode, 'words', id), { word: newWord, meaning: newMeaning });
       window.closeEditModal();
     };
 
-    // 엑셀(.xlsx) 다운로드
     window.exportToExcel = function() {
-      if (words.length === 0) {
-        alert('다운로드할 단어가 없습니다.');
-        return;
-      }
+      if (words.length === 0) return alert('다운로드할 단어가 없습니다.');
       const rows = words.map((w, idx) => ({
-        '번호': idx + 1,
-        '영단어': w.word,
-        '뜻': w.meaning,
-        '암기상태': w.memorized ? '암기완료' : '미암기'
+        '번호': idx + 1, '영단어': w.word, '뜻': w.meaning, '암기상태': w.memorized ? '암기완료' : '미암기'
       }));
-
       const worksheet = XLSX.utils.json_to_sheet(rows);
-      worksheet['!cols'] = [
-        { wch: 8 },
-        { wch: 24 },
-        { wch: 40 },
-        { wch: 12 }
-      ];
-
+      worksheet['!cols'] = [{ wch: 8 }, { wch: 24 }, { wch: 40 }, { wch: 12 }];
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'TOEIC_단어장');
-
       const today = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(workbook, `TOEIC_단어장_${today}.xlsx`);
     };
 
-    // 암기 상태 토글
     window.toggleMemorized = async function(id, currentState) {
-      const docRef = doc(db, 'vocab_rooms', syncCode, 'words', id);
-      await updateDoc(docRef, { memorized: !currentState });
+      await updateDoc(doc(db, 'vocab_rooms', syncCode, 'words', id), { memorized: !currentState });
     };
 
-    // 단어 삭제
     window.deleteWord = async function(id) {
       if (!confirm('이 단어를 삭제할까요?')) return;
       await deleteDoc(doc(db, 'vocab_rooms', syncCode, 'words', id));
     };
 
-    // 카운트 업데이트
     function updateCounts() {
       const total = words.length;
       const mem = words.filter(w => w.memorized).length;
@@ -399,11 +553,9 @@
       document.getElementById('countUnmem').textContent = total - mem;
     }
 
-    // 목록 렌더링
     window.renderList = function() {
       const container = document.getElementById('wordListContainer');
       const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
-
       const filtered = words.filter(w => {
         if (currentFilter === 'memorized' && !w.memorized) return false;
         if (currentFilter === 'unmemorized' && w.memorized) return false;
@@ -419,22 +571,14 @@
       container.innerHTML = filtered.map(item => `
         <div class="bg-white p-3.5 rounded-2xl border ${item.memorized ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/80'} flex items-center justify-between gap-3 transition">
           <div class="flex items-center gap-3 min-w-0 flex-1">
-            <button onclick="speakText('${item.word.replace(/'/g, "\\'")}')" title="발음 듣기" class="w-10 h-10 shrink-0 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center text-base transition">
-              🔊
-            </button>
+            <button onclick="speakText('${item.word.replace(/'/g, "\\'")}')" title="발음 듣기" class="w-10 h-10 shrink-0 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center text-base transition">🔊</button>
             <div class="min-w-0 flex-1">
-              <p onclick="this.classList.toggle('blur-sm')" class="font-bold text-base text-slate-900 truncate cursor-pointer ${hideWord ? 'blur-sm select-none' : ''}">
-                ${item.word}
-              </p>
-              <p onclick="this.classList.toggle('blur-sm')" class="text-sm text-slate-600 truncate cursor-pointer ${hideMeaning ? 'blur-sm select-none' : ''}">
-                ${item.meaning}
-              </p>
+              <p onclick="this.classList.toggle('blur-sm')" class="font-bold text-base text-slate-900 truncate cursor-pointer ${hideWord ? 'blur-sm select-none' : ''}">${item.word}</p>
+              <p onclick="this.classList.toggle('blur-sm')" class="text-sm text-slate-600 truncate cursor-pointer ${hideMeaning ? 'blur-sm select-none' : ''}">${item.meaning}</p>
             </div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button onclick="toggleMemorized('${item.id}', ${item.memorized})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${item.memorized ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-              ${item.memorized ? '암기됨' : '미암기'}
-            </button>
+            <button onclick="toggleMemorized('${item.id}', ${item.memorized})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${item.memorized ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${item.memorized ? '암기됨' : '미암기'}</button>
             <button onclick="openEditModal('${item.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 text-sm transition" title="수정">✏️</button>
             <button onclick="deleteWord('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-500 text-xs transition" title="삭제">✕</button>
           </div>
@@ -442,7 +586,6 @@
       `).join('');
     };
 
-    // 필터 & 가리기
     window.setFilter = function(f) {
       currentFilter = f;
       ['all', 'unmemorized', 'memorized'].forEach(key => {
@@ -455,20 +598,15 @@
     };
 
     window.toggleHide = function(type) {
-      if (type === 'word') {
-        hideWord = !hideWord;
-        document.getElementById('btnHideWord').classList.toggle('bg-slate-800', hideWord);
-        document.getElementById('btnHideWord').classList.toggle('text-white', hideWord);
-      } else {
-        hideMeaning = !hideMeaning;
-        document.getElementById('btnHideMeaning').classList.toggle('bg-slate-800', hideMeaning);
-        document.getElementById('btnHideMeaning').classList.toggle('text-white', hideMeaning);
-      }
+      if (type === 'word') hideWord = !hideWord;
+      else hideMeaning = !hideMeaning;
+      updateHideButtons();
       renderList();
+      renderCard(false);
     };
 
-    // 탭 전환
     window.switchTab = function(tab) {
+      if (tab !== 'card') stopAutoPlay();
       ['list', 'card', 'quiz'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tab-${t}`);
@@ -476,26 +614,38 @@
           ? 'py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition'
           : 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
       });
-      if (tab === 'card') renderCard();
+      if (tab === 'card') renderCard(true);
       if (tab === 'quiz') generateQuiz();
     };
 
-    // 플래시카드 로직
-    function renderCard() {
+    function renderCard(resetFlip = true) {
       const box = document.getElementById('flashcardBox');
-      box.classList.remove('flipped');
+      if (resetFlip) box.classList.remove('flipped');
+
+      const frontEl = document.getElementById('cardFrontWord');
+      const backEl = document.getElementById('cardBackMeaning');
+
       if (words.length === 0) {
-        document.getElementById('cardFrontWord').textContent = '단어를 먼저 추가하세요';
-        document.getElementById('cardBackMeaning').textContent = '-';
+        frontEl.textContent = '단어를 먼저 추가하세요';
+        backEl.textContent = '-';
+        frontEl.classList.remove('blur-md', 'select-none');
+        backEl.classList.remove('blur-md', 'select-none');
         document.getElementById('cardProgress').textContent = '0 / 0';
         return;
       }
+
       if (cardIndex >= words.length) cardIndex = 0;
       if (cardIndex < 0) cardIndex = words.length - 1;
 
       const cur = words[cardIndex];
-      document.getElementById('cardFrontWord').textContent = cur.word;
-      document.getElementById('cardBackMeaning').textContent = cur.meaning;
+      frontEl.textContent = cur.word;
+      backEl.textContent = cur.meaning;
+
+      frontEl.classList.toggle('blur-md', hideWord);
+      frontEl.classList.toggle('select-none', hideWord);
+      backEl.classList.toggle('blur-md', hideMeaning);
+      backEl.classList.toggle('select-none', hideMeaning);
+
       document.getElementById('cardProgress').textContent = `${cardIndex + 1} / ${words.length}`;
       const memBtn = document.getElementById('btnCardMem');
       memBtn.textContent = cur.memorized ? '암기 해제' : '암기 완료';
@@ -505,14 +655,26 @@
     }
 
     window.flipCard = () => document.getElementById('flashcardBox').classList.toggle('flipped');
-    window.nextCard = () => { cardIndex++; renderCard(); };
-    window.prevCard = () => { cardIndex--; renderCard(); };
-    window.speakCurrentCard = () => { if (words[cardIndex]) speakText(words[cardIndex].word); };
+
+    window.manualNextCard = () => {
+      if (words.length === 0) return;
+      cardIndex = (cardIndex + 1) % words.length;
+      renderCard(true);
+      if (isAutoPlaying) startAutoPlay();
+    };
+
+    window.manualPrevCard = () => {
+      if (words.length === 0) return;
+      cardIndex = (cardIndex - 1 + words.length) % words.length;
+      renderCard(true);
+      if (isAutoPlaying) startAutoPlay();
+    };
+
+    window.speakCurrentCardOnce = () => { if (words[cardIndex]) speakText(words[cardIndex].word); };
     window.toggleCurrentCardMemorized = () => {
       if (words[cardIndex]) toggleMemorized(words[cardIndex].id, words[cardIndex].memorized);
     };
 
-    // 퀴즈 로직
     function generateQuiz() {
       const optionsEl = document.getElementById('quizOptions');
       if (words.length < 4) {
@@ -523,14 +685,11 @@
       const shuffled = [...words].sort(() => Math.random() - 0.5);
       currentQuizWord = shuffled[0];
       const choices = shuffled.slice(0, 4).sort(() => Math.random() - 0.5);
-
       document.getElementById('quizWord').textContent = currentQuizWord.word;
       speakText(currentQuizWord.word);
 
       optionsEl.innerHTML = choices.map(c => `
-        <button onclick="checkQuizAnswer('${c.id}', this)" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-sm font-semibold text-slate-700 transition">
-          ${c.meaning}
-        </button>
+        <button onclick="checkQuizAnswer('${c.id}', this)" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-sm font-semibold text-slate-700 transition">${c.meaning}</button>
       `).join('');
     }
 
@@ -546,7 +705,6 @@
       }
     };
 
-    // 모달 제어
     window.openSyncModal = () => {
       document.getElementById('syncCodeInput').value = syncCode;
       document.getElementById('syncModal').classList.remove('hidden');
@@ -555,6 +713,7 @@
     window.saveSyncCode = () => {
       const val = document.getElementById('syncCodeInput').value.trim();
       if (!val) return alert('동기화 코드를 입력하세요.');
+      stopAutoPlay();
       syncCode = val;
       localStorage.setItem('toeic_sync_code', syncCode);
       closeSyncModal();
@@ -564,7 +723,6 @@
     window.openBulkModal = () => document.getElementById('bulkModal').classList.remove('hidden');
     window.closeBulkModal = () => document.getElementById('bulkModal').classList.add('hidden');
 
-    // 앱 시작
     subscribeWords();
   </script>
 </body>
