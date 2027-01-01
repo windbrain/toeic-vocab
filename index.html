@@ -18,7 +18,6 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-24">
 
-  <!-- 상단 헤더 -->
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200 px-4 py-3">
     <div class="max-w-2xl mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2">
@@ -38,7 +37,6 @@
 
   <main class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
 
-    <!-- 상단 탭 메뉴 -->
     <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-xl text-sm font-semibold">
       <button id="tab-list" onclick="switchTab('list')" class="py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition">단어 목록</button>
       <button id="tab-card" onclick="switchTab('card')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">플래시카드</button>
@@ -47,20 +45,22 @@
 
     <!-- [탭 1] 단어 목록 및 추가 -->
     <section id="view-list" class="space-y-4">
-      <!-- 폴더(그룹) 관리 바 -->
       <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-bold text-slate-700">단어 폴더 (그룹)</h2>
-          <div class="flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs font-bold text-slate-700">단어 폴더 (그룹)</h2>
+            <span id="folderSyncHint" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
             <input id="newFolderInput" type="text" placeholder="새 폴더명 (예: 파트5 동사)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs w-36 sm:w-44 focus:outline-none focus:border-indigo-500" />
             <button onclick="createFolder()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">+ 폴더</button>
+            <button id="btnRenameFolder" onclick="renameCurrentFolder()" class="hidden px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">이름변경</button>
             <button id="btnDeleteFolder" onclick="deleteCurrentFolder()" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">폴더 삭제</button>
           </div>
         </div>
         <div id="folderChipsContainer" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
       </div>
 
-      <!-- 빠른 단어 추가 폼 -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-700">새 단어 추가</h2>
@@ -74,7 +74,10 @@
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <select id="inputFolder" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-indigo-500"></select>
+          <div class="flex gap-1.5">
+            <select id="inputFolder" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-indigo-500"></select>
+            <button type="button" onclick="quickCreateFolder()" title="새 폴더 만들기" class="shrink-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">+</button>
+          </div>
           <input id="inputWord" type="text" placeholder="영단어 (예: accommodate)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" />
           <input id="inputMeaning" type="text" placeholder="뜻 (예: 수용하다)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" />
         </div>
@@ -104,7 +107,6 @@
 
     <!-- [탭 2] 플래시카드 -->
     <section id="view-card" class="hidden space-y-3.5">
-      <!-- 폴더 선택 & 가리기 & 재생 상태 바 -->
       <div class="bg-white p-3 rounded-2xl border border-slate-200/80 space-y-2.5 text-xs">
         <div class="flex items-center justify-between gap-2">
           <label for="cardFolderSelect" class="font-bold text-slate-700 shrink-0">학습 폴더 선택</label>
@@ -122,7 +124,6 @@
         </div>
       </div>
 
-      <!-- 음원 플레이어 컨트롤 -->
       <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -135,9 +136,9 @@
           </div>
 
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
-            <button onclick="setPlayMode('loop')" id="mode-loop" class="px-2.5 py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition" title="선택 폴더 전체 반복">🔁 전체반복</button>
-            <button onclick="setPlayMode('single')" id="mode-single" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition" title="현재 카드 1곡 반복">🔂 1곡반복</button>
-            <button onclick="setPlayMode('shuffle')" id="mode-shuffle" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition" title="선택 폴더 랜덤 반복">🔀 랜덤반복</button>
+            <button onclick="setPlayMode('loop')" id="mode-loop" class="px-2.5 py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition">🔁 전체반복</button>
+            <button onclick="setPlayMode('single')" id="mode-single" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">🔂 1곡반복</button>
+            <button onclick="setPlayMode('shuffle')" id="mode-shuffle" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">🔀 랜덤반복</button>
           </div>
         </div>
 
@@ -155,7 +156,6 @@
         </div>
       </div>
 
-      <!-- 카드 본체 -->
       <div onclick="flipCard()" id="flashcardBox" class="perspective cursor-pointer select-none h-64">
         <div class="flip-card-inner relative w-full h-full">
           <div class="flip-front absolute inset-0 bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center justify-center p-6 text-center">
@@ -198,7 +198,6 @@
 
   </main>
 
-  <!-- 단어 수정 모달 -->
   <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
       <h3 class="font-bold text-base text-slate-900">단어 수정하기</h3>
@@ -224,7 +223,6 @@
     </div>
   </div>
 
-  <!-- 기기 연동 모달 -->
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
       <h3 class="font-bold text-base text-slate-900">휴대폰 ↔ 노트북 동기화 설정</h3>
@@ -242,7 +240,6 @@
     </div>
   </div>
 
-  <!-- 일괄 등록 모달 -->
   <div id="bulkModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
       <h3 class="font-bold text-base text-slate-900">여러 단어 한 번에 등록하기</h3>
@@ -263,7 +260,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, writeBatch, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCi8N2Zha6vs4cg4Ruterym7pJg5UITn24",
@@ -281,8 +278,8 @@
     let syncCode = localStorage.getItem('toeic_sync_code') || 'toeic-default-room';
     let folders = [];
     let words = [];
-    let activeListFolder = 'all';   // 'all' | 'uncategorized' | folderId
-    let activeCardFolder = 'all';   // 'all' | 'uncategorized' | folderId
+    let activeListFolder = 'all';
+    let activeCardFolder = 'all';
     let currentFilter = 'all';
     let hideWord = false;
     let hideMeaning = false;
@@ -292,13 +289,51 @@
     let unsubscribeWords = null;
     let unsubscribeFolders = null;
 
-    // 플래시카드 자동 재생 상태
     let isAutoPlaying = false;
-    let playMode = 'loop'; // 'loop' | 'single' | 'shuffle'
+    let playMode = 'loop';
     let repeatIntervalMs = 1300;
     let playToken = 0;
     let pendingTimer = null;
     let lastRandomIndex = -1;
+
+    function folderStorageKey() {
+      return `toeic_folders_${syncCode}`;
+    }
+
+    function loadLocalFolders() {
+      try {
+        const raw = localStorage.getItem(folderStorageKey());
+        const parsed = JSON.parse(raw || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocalFolders(list) {
+      try {
+        localStorage.setItem(folderStorageKey(), JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function mergeFolders(cloudList, localList) {
+      const map = new Map();
+      for (const f of localList) {
+        if (f && f.id && f.name) map.set(f.id, { ...f });
+      }
+      for (const f of cloudList) {
+        if (f && f.id && f.name) {
+          const existing = map.get(f.id);
+          if (existing && existing.deletedAt && (!f.updatedAt || existing.deletedAt >= f.updatedAt)) {
+            continue;
+          }
+          map.set(f.id, { ...existing, ...f });
+        }
+      }
+      return Array.from(map.values())
+        .filter(f => !f.deleted)
+        .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+    }
 
     function clearPendingTimer() {
       if (pendingTimer) {
@@ -364,7 +399,6 @@
         activeCardFolder = 'all';
       }
 
-      // 폴더 칩 렌더
       const chipsEl = document.getElementById('folderChipsContainer');
       const chipItems = [
         { id: 'all', label: `전체 (${words.length})` },
@@ -386,11 +420,10 @@
         `;
       }).join('');
 
-      const delBtn = document.getElementById('btnDeleteFolder');
       const isCustomFolder = activeListFolder !== 'all' && activeListFolder !== 'uncategorized';
-      delBtn.classList.toggle('hidden', !isCustomFolder);
+      document.getElementById('btnRenameFolder').classList.toggle('hidden', !isCustomFolder);
+      document.getElementById('btnDeleteFolder').classList.toggle('hidden', !isCustomFolder);
 
-      // 단어 추가 / 수정 / 일괄 등록 폴더 셀렉트
       const defaultAssignFolder = isCustomFolder ? activeListFolder : '';
       const optionHtml = [
         `<option value="">미분류</option>`,
@@ -407,7 +440,6 @@
       bulkFolderEl.innerHTML = optionHtml;
       bulkFolderEl.value = folderMap.has(prevBulkFolder) ? prevBulkFolder : defaultAssignFolder;
 
-      // 플래시카드 폴더 셀렉트
       const cardSelectEl = document.getElementById('cardFolderSelect');
       cardSelectEl.innerHTML = [
         `<option value="all">전체 단어 (${words.length})</option>`,
@@ -420,17 +452,37 @@
     function subscribeRoom() {
       if (unsubscribeWords) unsubscribeWords();
       if (unsubscribeFolders) unsubscribeFolders();
+
+      folders = loadLocalFolders();
+      renderFolderSelectors();
+
       const statusEl = document.getElementById('syncStatus');
+      const hintEl = document.getElementById('folderSyncHint');
       statusEl.textContent = '● 연결 중...';
 
-      const foldersQuery = query(collection(db, 'vocab_rooms', syncCode, 'folders'), orderBy('createdAt', 'asc'));
-      unsubscribeFolders = onSnapshot(foldersQuery, (snapshot) => {
-        folders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      const foldersCol = collection(db, 'vocab_rooms', syncCode, 'folders');
+      unsubscribeFolders = onSnapshot(foldersCol, (snapshot) => {
+        const cloudFolders = snapshot.docs.map(d => {
+          const data = d.data() || {};
+          return {
+            id: d.id,
+            name: data.name || '',
+            createdAtMs: data.createdAtMs || 0,
+            deleted: Boolean(data.deleted),
+            updatedAt: data.updatedAt || 0
+          };
+        });
+        const localFolders = loadLocalFolders();
+        folders = mergeFolders(cloudFolders, localFolders);
+        saveLocalFolders(folders);
+        hintEl.textContent = folders.length > 0 ? `폴더 ${folders.length}개` : '폴더를 만들어 보세요';
         renderFolderSelectors();
         renderList();
         renderCard(false);
       }, (error) => {
-        console.error(error);
+        console.error('폴더 구독 오류:', error);
+        hintEl.textContent = '로컬 보관 모드 (DB 규칙 확인 필요)';
+        renderFolderSelectors();
       });
 
       const wordsQuery = query(collection(db, 'vocab_rooms', syncCode, 'words'), orderBy('createdAt', 'desc'));
@@ -446,28 +498,83 @@
         renderList();
         renderCard(prevIds !== nextIds);
       }, (error) => {
-        console.error(error);
+        console.error('단어 구독 오류:', error);
         statusEl.textContent = '● DB 규칙 확인 필요';
         statusEl.className = 'text-xs px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-medium border border-rose-200';
       });
     }
 
-    // 폴더 CRUD
+    async function createFolderByName(name) {
+      const trimmed = (name || '').trim();
+      if (!trimmed) return alert('폴더 이름을 입력해 주세요.');
+      if (folders.some(f => f.name.toLowerCase() === trimmed.toLowerCase())) {
+        return alert('이미 같은 이름의 폴더가 있습니다.');
+      }
+
+      const id = 'fld_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      const now = Date.now();
+      const newFolder = { id, name: trimmed, createdAtMs: now, updatedAt: now, deleted: false };
+
+      folders = [...folders, newFolder];
+      saveLocalFolders(folders);
+      activeListFolder = id;
+      activeCardFolder = id;
+      cardIndex = 0;
+      renderFolderSelectors();
+      renderList();
+      renderCard(true);
+
+      try {
+        await setDoc(doc(db, 'vocab_rooms', syncCode, 'folders', id), {
+          name: trimmed,
+          createdAtMs: now,
+          updatedAt: now,
+          deleted: false,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error(err);
+        alert('폴더는 이 기기에 저장됐지만 클라우드 동기화에 실패했습니다. Firestore 규칙을 확인해 주세요.');
+      }
+    }
+
     window.createFolder = async function() {
       const input = document.getElementById('newFolderInput');
       const name = input.value.trim();
-      if (!name) return alert('폴더 이름을 입력해 주세요.');
-      if (folders.some(f => f.name.toLowerCase() === name.toLowerCase())) {
-        return alert('이미 같은 이름의 폴더가 있습니다.');
-      }
       input.value = '';
-      const ref = await addDoc(collection(db, 'vocab_rooms', syncCode, 'folders'), {
-        name,
-        createdAt: serverTimestamp()
-      });
-      activeListFolder = ref.id;
-      activeCardFolder = ref.id;
-      cardIndex = 0;
+      await createFolderByName(name);
+    };
+
+    window.quickCreateFolder = async function() {
+      const name = prompt('새 폴더 이름을 입력하세요. (예: 파트5 동사)');
+      if (!name) return;
+      await createFolderByName(name);
+    };
+
+    window.renameCurrentFolder = async function() {
+      if (activeListFolder === 'all' || activeListFolder === 'uncategorized') return;
+      const target = folders.find(f => f.id === activeListFolder);
+      if (!target) return;
+      const nextName = prompt('새 폴더 이름을 입력하세요.', target.name);
+      if (!nextName) return;
+      const trimmed = nextName.trim();
+      if (!trimmed) return;
+
+      const now = Date.now();
+      folders = folders.map(f => f.id === target.id ? { ...f, name: trimmed, updatedAt: now } : f);
+      saveLocalFolders(folders);
+      renderFolderSelectors();
+      renderList();
+      renderCard(false);
+
+      try {
+        await setDoc(doc(db, 'vocab_rooms', syncCode, 'folders', target.id), {
+          name: trimmed,
+          updatedAt: now
+        }, { merge: true });
+      } catch (err) {
+        console.error(err);
+      }
     };
 
     window.deleteCurrentFolder = async function() {
@@ -476,12 +583,8 @@
       if (!target) return;
       if (!confirm(`'${target.name}' 폴더를 삭제할까요? 안의 단어는 '미분류'로 이동합니다.`)) return;
 
-      const batch = writeBatch(db);
-      words.filter(w => w.folderId === target.id).forEach(w => {
-        batch.update(doc(db, 'vocab_rooms', syncCode, 'words', w.id), { folderId: '' });
-      });
-      batch.delete(doc(db, 'vocab_rooms', syncCode, 'folders', target.id));
-      await batch.commit();
+      folders = folders.filter(f => f.id !== target.id);
+      saveLocalFolders(folders);
 
       if (activeCardFolder === target.id) {
         stopAutoPlay();
@@ -489,6 +592,21 @@
         cardIndex = 0;
       }
       activeListFolder = 'all';
+      renderFolderSelectors();
+      updateCounts();
+      renderList();
+      renderCard(true);
+
+      try {
+        const batch = writeBatch(db);
+        words.filter(w => w.folderId === target.id).forEach(w => {
+          batch.update(doc(db, 'vocab_rooms', syncCode, 'words', w.id), { folderId: '' });
+        });
+        batch.delete(doc(db, 'vocab_rooms', syncCode, 'folders', target.id));
+        await batch.commit();
+      } catch (err) {
+        console.error(err);
+      }
     };
 
     window.selectListFolder = function(folderId) {
@@ -511,7 +629,6 @@
       await updateDoc(doc(db, 'vocab_rooms', syncCode, 'words', wordId), { folderId: folderId || '' });
     };
 
-    // TTS 단어 1회 재생 (뜻 제외)
     function speakWordPromise(text, token) {
       return new Promise((resolve) => {
         if (!text || token !== playToken) return resolve();
@@ -665,6 +782,10 @@
 
     document.getElementById('inputMeaning').addEventListener('keypress', (e) => {
       if (e.key === 'Enter') window.addWord();
+    });
+
+    document.getElementById('newFolderInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') window.createFolder();
     });
 
     window.addBulkWords = async function() {
