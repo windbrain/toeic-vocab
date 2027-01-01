@@ -47,6 +47,20 @@
 
     <!-- [탭 1] 단어 목록 및 추가 -->
     <section id="view-list" class="space-y-4">
+      <!-- 폴더(그룹) 관리 바 -->
+      <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold text-slate-700">단어 폴더 (그룹)</h2>
+          <div class="flex items-center gap-1.5">
+            <input id="newFolderInput" type="text" placeholder="새 폴더명 (예: 파트5 동사)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs w-36 sm:w-44 focus:outline-none focus:border-indigo-500" />
+            <button onclick="createFolder()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">+ 폴더</button>
+            <button id="btnDeleteFolder" onclick="deleteCurrentFolder()" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">폴더 삭제</button>
+          </div>
+        </div>
+        <div id="folderChipsContainer" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- 빠른 단어 추가 폼 -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-700">새 단어 추가</h2>
@@ -59,9 +73,10 @@
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <select id="inputFolder" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-indigo-500"></select>
           <input id="inputWord" type="text" placeholder="영단어 (예: accommodate)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" />
-          <input id="inputMeaning" type="text" placeholder="뜻 (예: 수용하다, 숙박을 제공하다)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" />
+          <input id="inputMeaning" type="text" placeholder="뜻 (예: 수용하다)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" />
         </div>
         <button onclick="addWord()" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
           단어 저장하기 (음성 자동 생성)
@@ -80,7 +95,7 @@
         </div>
       </div>
 
-      <input id="searchInput" oninput="renderList()" type="text" placeholder="저장된 영단어 또는 뜻 검색..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+      <input id="searchInput" oninput="renderList()" type="text" placeholder="현재 폴더 내 영단어 또는 뜻 검색..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
 
       <div id="wordListContainer" class="space-y-2.5">
         <div class="text-center py-12 text-slate-400 text-sm">단어를 불러오는 중입니다...</div>
@@ -89,19 +104,25 @@
 
     <!-- [탭 2] 플래시카드 -->
     <section id="view-card" class="hidden space-y-3.5">
-      <!-- 가리기 & 재생 상태 바 -->
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200/80 text-xs">
-        <div class="flex items-center gap-1.5">
-          <button onclick="toggleHide('word')" id="btnCardHideWord" class="px-2.5 py-1 rounded-md border border-slate-200 text-slate-600 font-medium">단어 가리기</button>
-          <button onclick="toggleHide('meaning')" id="btnCardHideMeaning" class="px-2.5 py-1 rounded-md border border-slate-200 text-slate-600 font-medium">뜻 가리기</button>
+      <!-- 폴더 선택 & 가리기 & 재생 상태 바 -->
+      <div class="bg-white p-3 rounded-2xl border border-slate-200/80 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <label for="cardFolderSelect" class="font-bold text-slate-700 shrink-0">학습 폴더 선택</label>
+          <select id="cardFolderSelect" onchange="changeCardFolder(this.value)" class="flex-1 max-w-xs px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-800 font-semibold focus:outline-none focus:border-indigo-500"></select>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="playStatusText" class="font-semibold text-slate-500">대기 중</span>
-          <span id="cardProgress" class="font-bold text-indigo-600">0 / 0</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleHide('word')" id="btnCardHideWord" class="px-2.5 py-1 rounded-md border border-slate-200 text-slate-600 font-medium">단어 가리기</button>
+            <button onclick="toggleHide('meaning')" id="btnCardHideMeaning" class="px-2.5 py-1 rounded-md border border-slate-200 text-slate-600 font-medium">뜻 가리기</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="playStatusText" class="font-semibold text-slate-500">대기 중</span>
+            <span id="cardProgress" class="font-bold text-indigo-600">0 / 0</span>
+          </div>
         </div>
       </div>
 
-      <!-- 음원 플레이어 컨트롤 (Play / Stop / 반복 / 1곡 / 랜덤 / 간격) -->
+      <!-- 음원 플레이어 컨트롤 -->
       <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -114,14 +135,14 @@
           </div>
 
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
-            <button onclick="setPlayMode('loop')" id="mode-loop" class="px-2.5 py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition" title="전체 반복">🔁 반복</button>
-            <button onclick="setPlayMode('single')" id="mode-single" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition" title="1곡 재생(현재 카드 반복)">🔂 1곡</button>
-            <button onclick="setPlayMode('shuffle')" id="mode-shuffle" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition" title="랜덤 재생">🔀 랜덤</button>
+            <button onclick="setPlayMode('loop')" id="mode-loop" class="px-2.5 py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm transition" title="선택 폴더 전체 반복">🔁 전체반복</button>
+            <button onclick="setPlayMode('single')" id="mode-single" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition" title="현재 카드 1곡 반복">🔂 1곡반복</button>
+            <button onclick="setPlayMode('shuffle')" id="mode-shuffle" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition" title="선택 폴더 랜덤 반복">🔀 랜덤반복</button>
           </div>
         </div>
 
         <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
-          <span>재생 간격: 단어 3회 후 다음 카드</span>
+          <span>재생 간격: 단어 3회 후 다음 동작</span>
           <div class="flex items-center gap-1.5">
             <label for="intervalSelect" class="font-medium text-slate-600">간격</label>
             <select id="intervalSelect" onchange="updateInterval()" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-semibold">
@@ -137,15 +158,13 @@
       <!-- 카드 본체 -->
       <div onclick="flipCard()" id="flashcardBox" class="perspective cursor-pointer select-none h-64">
         <div class="flip-card-inner relative w-full h-full">
-          <!-- 앞면 (영단어) -->
           <div class="flip-front absolute inset-0 bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center justify-center p-6 text-center">
-            <span class="text-xs font-semibold text-indigo-500 mb-2">ENGLISH (터치해서 뒤집기)</span>
+            <span id="cardFolderBadge" class="text-[11px] font-semibold text-indigo-500 bg-indigo-50 px-2.5 py-0.5 rounded-full mb-2">전체</span>
             <p id="cardFrontWord" class="text-3xl font-extrabold text-slate-900 tracking-tight break-all transition">단어 없음</p>
             <button onclick="event.stopPropagation(); speakCurrentCardOnce()" class="mt-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-indigo-50 text-indigo-600 text-xs font-bold hover:bg-indigo-100">
               🔊 단어 1회 듣기
             </button>
           </div>
-          <!-- 뒷면 (뜻) -->
           <div class="flip-back absolute inset-0 bg-indigo-600 text-white rounded-3xl shadow-md flex flex-col items-center justify-center p-6 text-center">
             <span class="text-xs font-semibold text-indigo-200 mb-2">MEANING</span>
             <p id="cardBackMeaning" class="text-2xl font-bold leading-snug break-keep transition">뜻 없음</p>
@@ -164,7 +183,7 @@
     <section id="view-quiz" class="hidden space-y-4">
       <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm text-center space-y-4">
         <div class="flex items-center justify-between text-xs text-slate-500">
-          <span>객관식 뜻 맞추기 (최소 4단어 필요)</span>
+          <span id="quizFolderLabel">객관식 뜻 맞추기 (최소 4단어 필요)</span>
           <span id="quizScore" class="font-bold text-indigo-600">점수: 0</span>
         </div>
         <div class="py-4">
@@ -186,6 +205,10 @@
       <input type="hidden" id="editWordId" />
       <div class="space-y-2.5">
         <div>
+          <label class="text-xs font-bold text-slate-700 block mb-1">폴더</label>
+          <select id="editFolderSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-indigo-500"></select>
+        </div>
+        <div>
           <label class="text-xs font-bold text-slate-700 block mb-1">영단어</label>
           <input id="editWordInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-500" />
         </div>
@@ -206,7 +229,7 @@
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
       <h3 class="font-bold text-base text-slate-900">휴대폰 ↔ 노트북 동기화 설정</h3>
       <p class="text-xs text-slate-600 leading-relaxed">
-        휴대폰과 노트북에 <b>동일한 동기화 코드</b>를 입력하면 두 기기의 단어장이 실시간으로 똑같이 공유됩니다.
+        휴대폰과 노트북에 <b>동일한 동기화 코드</b>를 입력하면 두 기기의 단어장과 폴더가 실시간으로 공유됩니다.
       </p>
       <div class="space-y-1.5">
         <label class="text-xs font-bold text-slate-700">나의 동기화 코드 (영문/숫자 조합)</label>
@@ -223,6 +246,10 @@
   <div id="bulkModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl">
       <h3 class="font-bold text-base text-slate-900">여러 단어 한 번에 등록하기</h3>
+      <div>
+        <label class="text-xs font-bold text-slate-700 block mb-1">저장할 폴더</label>
+        <select id="bulkFolderSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-indigo-500"></select>
+      </div>
       <p class="text-xs text-slate-600 leading-relaxed">
         한 줄에 하나씩 <b>영단어 - 뜻</b> 형식으로 입력하세요. (하이픈 <code>-</code> 또는 탭으로 구분)
       </p>
@@ -236,7 +263,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, writeBatch, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCi8N2Zha6vs4cg4Ruterym7pJg5UITn24",
@@ -252,14 +279,18 @@
     const db = getFirestore(app);
 
     let syncCode = localStorage.getItem('toeic_sync_code') || 'toeic-default-room';
+    let folders = [];
     let words = [];
+    let activeListFolder = 'all';   // 'all' | 'uncategorized' | folderId
+    let activeCardFolder = 'all';   // 'all' | 'uncategorized' | folderId
     let currentFilter = 'all';
     let hideWord = false;
     let hideMeaning = false;
     let cardIndex = 0;
     let quizScore = 0;
     let currentQuizWord = null;
-    let unsubscribe = null;
+    let unsubscribeWords = null;
+    let unsubscribeFolders = null;
 
     // 플래시카드 자동 재생 상태
     let isAutoPlaying = false;
@@ -282,6 +313,33 @@
       el.className = isActive ? 'font-bold text-indigo-600' : 'font-semibold text-slate-500';
     }
 
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getFolderName(folderId) {
+      if (!folderId || folderId === 'uncategorized') return '미분류';
+      const found = folders.find(f => f.id === folderId);
+      return found ? found.name : '미분류';
+    }
+
+    function getCardWords() {
+      if (activeCardFolder === 'all') return words;
+      if (activeCardFolder === 'uncategorized') return words.filter(w => !w.folderId);
+      return words.filter(w => w.folderId === activeCardFolder);
+    }
+
+    function getListFolderWords() {
+      if (activeListFolder === 'all') return words;
+      if (activeListFolder === 'uncategorized') return words.filter(w => !w.folderId);
+      return words.filter(w => w.folderId === activeListFolder);
+    }
+
     function updateHideButtons() {
       const pairs = [
         ['btnHideWord', hideWord],
@@ -297,21 +355,93 @@
       });
     }
 
-    function subscribeWords() {
-      if (unsubscribe) unsubscribe();
+    function renderFolderSelectors() {
+      const folderMap = new Map(folders.map(f => [f.id, f.name]));
+      if (activeListFolder !== 'all' && activeListFolder !== 'uncategorized' && !folderMap.has(activeListFolder)) {
+        activeListFolder = 'all';
+      }
+      if (activeCardFolder !== 'all' && activeCardFolder !== 'uncategorized' && !folderMap.has(activeCardFolder)) {
+        activeCardFolder = 'all';
+      }
+
+      // 폴더 칩 렌더
+      const chipsEl = document.getElementById('folderChipsContainer');
+      const chipItems = [
+        { id: 'all', label: `전체 (${words.length})` },
+        { id: 'uncategorized', label: `미분류 (${words.filter(w => !w.folderId).length})` },
+        ...folders.map(f => ({
+          id: f.id,
+          label: `${f.name} (${words.filter(w => w.folderId === f.id).length})`
+        }))
+      ];
+
+      chipsEl.innerHTML = chipItems.map(item => {
+        const active = activeListFolder === item.id;
+        return `
+          <button onclick="selectListFolder('${item.id}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition ${
+            active
+              ? 'bg-indigo-600 text-white border-indigo-600'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+          }">${escapeHtml(item.label)}</button>
+        `;
+      }).join('');
+
+      const delBtn = document.getElementById('btnDeleteFolder');
+      const isCustomFolder = activeListFolder !== 'all' && activeListFolder !== 'uncategorized';
+      delBtn.classList.toggle('hidden', !isCustomFolder);
+
+      // 단어 추가 / 수정 / 일괄 등록 폴더 셀렉트
+      const defaultAssignFolder = isCustomFolder ? activeListFolder : '';
+      const optionHtml = [
+        `<option value="">미분류</option>`,
+        ...folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`)
+      ].join('');
+
+      const inputFolderEl = document.getElementById('inputFolder');
+      const prevInputFolder = inputFolderEl.value;
+      inputFolderEl.innerHTML = optionHtml;
+      inputFolderEl.value = folderMap.has(prevInputFolder) ? prevInputFolder : defaultAssignFolder;
+
+      const bulkFolderEl = document.getElementById('bulkFolderSelect');
+      const prevBulkFolder = bulkFolderEl.value;
+      bulkFolderEl.innerHTML = optionHtml;
+      bulkFolderEl.value = folderMap.has(prevBulkFolder) ? prevBulkFolder : defaultAssignFolder;
+
+      // 플래시카드 폴더 셀렉트
+      const cardSelectEl = document.getElementById('cardFolderSelect');
+      cardSelectEl.innerHTML = [
+        `<option value="all">전체 단어 (${words.length})</option>`,
+        `<option value="uncategorized">미분류 (${words.filter(w => !w.folderId).length})</option>`,
+        ...folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)} (${words.filter(w => w.folderId === f.id).length})</option>`)
+      ].join('');
+      cardSelectEl.value = activeCardFolder;
+    }
+
+    function subscribeRoom() {
+      if (unsubscribeWords) unsubscribeWords();
+      if (unsubscribeFolders) unsubscribeFolders();
       const statusEl = document.getElementById('syncStatus');
       statusEl.textContent = '● 연결 중...';
 
-      const colRef = collection(db, 'vocab_rooms', syncCode, 'words');
-      const q = query(colRef, orderBy('createdAt', 'desc'));
+      const foldersQuery = query(collection(db, 'vocab_rooms', syncCode, 'folders'), orderBy('createdAt', 'asc'));
+      unsubscribeFolders = onSnapshot(foldersQuery, (snapshot) => {
+        folders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderFolderSelectors();
+        renderList();
+        renderCard(false);
+      }, (error) => {
+        console.error(error);
+      });
 
-      unsubscribe = onSnapshot(q, (snapshot) => {
+      const wordsQuery = query(collection(db, 'vocab_rooms', syncCode, 'words'), orderBy('createdAt', 'desc'));
+      unsubscribeWords = onSnapshot(wordsQuery, (snapshot) => {
         const prevIds = words.map(w => w.id).join(',');
         words = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
         const nextIds = words.map(w => w.id).join(',');
 
         statusEl.textContent = `● 동기화됨 (${syncCode})`;
         statusEl.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200';
+        renderFolderSelectors();
         updateCounts();
         renderList();
         renderCard(prevIds !== nextIds);
@@ -322,13 +452,70 @@
       });
     }
 
-    // TTS 단어 1회 재생 (Promise 반환, 뜻은 절대 읽지 않음)
+    // 폴더 CRUD
+    window.createFolder = async function() {
+      const input = document.getElementById('newFolderInput');
+      const name = input.value.trim();
+      if (!name) return alert('폴더 이름을 입력해 주세요.');
+      if (folders.some(f => f.name.toLowerCase() === name.toLowerCase())) {
+        return alert('이미 같은 이름의 폴더가 있습니다.');
+      }
+      input.value = '';
+      const ref = await addDoc(collection(db, 'vocab_rooms', syncCode, 'folders'), {
+        name,
+        createdAt: serverTimestamp()
+      });
+      activeListFolder = ref.id;
+      activeCardFolder = ref.id;
+      cardIndex = 0;
+    };
+
+    window.deleteCurrentFolder = async function() {
+      if (activeListFolder === 'all' || activeListFolder === 'uncategorized') return;
+      const target = folders.find(f => f.id === activeListFolder);
+      if (!target) return;
+      if (!confirm(`'${target.name}' 폴더를 삭제할까요? 안의 단어는 '미분류'로 이동합니다.`)) return;
+
+      const batch = writeBatch(db);
+      words.filter(w => w.folderId === target.id).forEach(w => {
+        batch.update(doc(db, 'vocab_rooms', syncCode, 'words', w.id), { folderId: '' });
+      });
+      batch.delete(doc(db, 'vocab_rooms', syncCode, 'folders', target.id));
+      await batch.commit();
+
+      if (activeCardFolder === target.id) {
+        stopAutoPlay();
+        activeCardFolder = 'all';
+        cardIndex = 0;
+      }
+      activeListFolder = 'all';
+    };
+
+    window.selectListFolder = function(folderId) {
+      activeListFolder = folderId;
+      updateCounts();
+      renderFolderSelectors();
+      renderList();
+    };
+
+    window.changeCardFolder = function(folderId) {
+      stopAutoPlay();
+      activeCardFolder = folderId;
+      cardIndex = 0;
+      lastRandomIndex = -1;
+      renderFolderSelectors();
+      renderCard(true);
+    };
+
+    window.moveWordFolder = async function(wordId, folderId) {
+      await updateDoc(doc(db, 'vocab_rooms', syncCode, 'words', wordId), { folderId: folderId || '' });
+    };
+
+    // TTS 단어 1회 재생 (뜻 제외)
     function speakWordPromise(text, token) {
       return new Promise((resolve) => {
         if (!text || token !== playToken) return resolve();
-        try {
-          window.speechSynthesis.cancel();
-        } catch (_) {}
+        try { window.speechSynthesis.cancel(); } catch (_) {}
 
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'en-US';
@@ -342,16 +529,11 @@
           resolve();
         };
 
-        // 일부 모바일 브라우저에서 onend가 누락될 때를 대비한 안전 타임아웃
         const fallbackTimer = setTimeout(done, Math.max(1200, text.length * 160 + 700));
         utter.onend = done;
         utter.onerror = done;
 
-        try {
-          window.speechSynthesis.speak(utter);
-        } catch (_) {
-          done();
-        }
+        try { window.speechSynthesis.speak(utter); } catch (_) { done(); }
       });
     }
 
@@ -402,25 +584,30 @@
       if (val > 0) repeatIntervalMs = val;
     };
 
-    function pickNextIndex() {
-      if (words.length === 0) return 0;
+    function pickNextIndex(poolLength) {
+      if (poolLength === 0) return 0;
       if (playMode === 'single') return cardIndex;
       if (playMode === 'shuffle') {
-        if (words.length === 1) return 0;
-        let next = Math.floor(Math.random() * words.length);
+        if (poolLength === 1) return 0;
+        let next = Math.floor(Math.random() * poolLength);
         if (next === cardIndex || next === lastRandomIndex) {
-          next = (cardIndex + 1 + Math.floor(Math.random() * (words.length - 1))) % words.length;
+          next = (cardIndex + 1 + Math.floor(Math.random() * (poolLength - 1))) % poolLength;
         }
         lastRandomIndex = next;
         return next;
       }
-      return (cardIndex + 1) % words.length;
+      return (cardIndex + 1) % poolLength;
     }
 
     async function runAutoPlayLoop(token) {
-      while (isAutoPlaying && token === playToken && words.length > 0) {
-        if (cardIndex < 0 || cardIndex >= words.length) cardIndex = 0;
-        const current = words[cardIndex];
+      while (isAutoPlaying && token === playToken) {
+        const pool = getCardWords();
+        if (pool.length === 0) {
+          stopAutoPlay();
+          return;
+        }
+        if (cardIndex < 0 || cardIndex >= pool.length) cardIndex = 0;
+        const current = pool[cardIndex];
         renderCard(false);
 
         for (let rep = 1; rep <= 3; rep++) {
@@ -434,20 +621,23 @@
         }
 
         if (!isAutoPlaying || token !== playToken) return;
-        setPlayStatus('다음 카드 대기...', true);
+        setPlayStatus(playMode === 'single' ? '1곡 반복 대기...' : '다음 카드 대기...', true);
         await waitMs(repeatIntervalMs, token);
         if (!isAutoPlaying || token !== playToken) return;
 
-        cardIndex = pickNextIndex();
+        const latestPool = getCardWords();
+        if (latestPool.length === 0) {
+          stopAutoPlay();
+          return;
+        }
+        cardIndex = pickNextIndex(latestPool.length);
         renderCard(true);
       }
     }
 
     window.startAutoPlay = function() {
-      if (words.length === 0) {
-        alert('먼저 단어를 추가해 주세요.');
-        return;
-      }
+      const pool = getCardWords();
+      if (pool.length === 0) return alert('선택한 폴더에 단어가 없습니다.');
       stopAutoPlay();
       isAutoPlaying = true;
       const token = playToken;
@@ -459,19 +649,17 @@
     window.addWord = async function() {
       const wordEl = document.getElementById('inputWord');
       const meaningEl = document.getElementById('inputMeaning');
+      const folderId = document.getElementById('inputFolder').value || '';
       const word = wordEl.value.trim();
       const meaning = meaningEl.value.trim();
 
-      if (!word || !meaning) {
-        alert('영단어와 뜻을 모두 입력해 주세요.');
-        return;
-      }
+      if (!word || !meaning) return alert('영단어와 뜻을 모두 입력해 주세요.');
       wordEl.value = '';
       meaningEl.value = '';
       wordEl.focus();
 
       await addDoc(collection(db, 'vocab_rooms', syncCode, 'words'), {
-        word, meaning, memorized: false, createdAt: serverTimestamp()
+        word, meaning, folderId, memorized: false, createdAt: serverTimestamp()
       });
     };
 
@@ -481,6 +669,7 @@
 
     window.addBulkWords = async function() {
       const raw = document.getElementById('bulkTextarea').value.trim();
+      const folderId = document.getElementById('bulkFolderSelect').value || '';
       if (!raw) return;
       const lines = raw.split('\n');
       const colRef = collection(db, 'vocab_rooms', syncCode, 'words');
@@ -492,7 +681,7 @@
           const word = parts[0].trim();
           const meaning = parts.slice(1).join('-').trim();
           if (word && meaning) {
-            await addDoc(colRef, { word, meaning, memorized: false, createdAt: serverTimestamp() });
+            await addDoc(colRef, { word, meaning, folderId, memorized: false, createdAt: serverTimestamp() });
             count++;
           }
         }
@@ -506,6 +695,11 @@
       const target = words.find(w => w.id === id);
       if (!target) return;
       document.getElementById('editWordId').value = id;
+      document.getElementById('editFolderSelect').innerHTML = [
+        `<option value="">미분류</option>`,
+        ...folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`)
+      ].join('');
+      document.getElementById('editFolderSelect').value = target.folderId || '';
       document.getElementById('editWordInput').value = target.word;
       document.getElementById('editMeaningInput').value = target.meaning;
       document.getElementById('editModal').classList.remove('hidden');
@@ -516,24 +710,31 @@
 
     window.saveEditedWord = async function() {
       const id = document.getElementById('editWordId').value;
+      const folderId = document.getElementById('editFolderSelect').value || '';
       const newWord = document.getElementById('editWordInput').value.trim();
       const newMeaning = document.getElementById('editMeaningInput').value.trim();
       if (!newWord || !newMeaning) return alert('영단어와 뜻을 모두 입력해 주세요.');
-      await updateDoc(doc(db, 'vocab_rooms', syncCode, 'words', id), { word: newWord, meaning: newMeaning });
+      await updateDoc(doc(db, 'vocab_rooms', syncCode, 'words', id), { word: newWord, meaning: newMeaning, folderId });
       window.closeEditModal();
     };
 
     window.exportToExcel = function() {
-      if (words.length === 0) return alert('다운로드할 단어가 없습니다.');
-      const rows = words.map((w, idx) => ({
-        '번호': idx + 1, '영단어': w.word, '뜻': w.meaning, '암기상태': w.memorized ? '암기완료' : '미암기'
+      const targetWords = getListFolderWords();
+      if (targetWords.length === 0) return alert('다운로드할 단어가 없습니다.');
+      const rows = targetWords.map((w, idx) => ({
+        '번호': idx + 1,
+        '폴더': getFolderName(w.folderId),
+        '영단어': w.word,
+        '뜻': w.meaning,
+        '암기상태': w.memorized ? '암기완료' : '미암기'
       }));
       const worksheet = XLSX.utils.json_to_sheet(rows);
-      worksheet['!cols'] = [{ wch: 8 }, { wch: 24 }, { wch: 40 }, { wch: 12 }];
+      worksheet['!cols'] = [{ wch: 8 }, { wch: 18 }, { wch: 24 }, { wch: 40 }, { wch: 12 }];
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, 'TOEIC_단어장');
       const today = new Date().toISOString().slice(0, 10);
-      XLSX.writeFile(workbook, `TOEIC_단어장_${today}.xlsx`);
+      const folderTag = activeListFolder === 'all' ? '전체' : getFolderName(activeListFolder);
+      XLSX.writeFile(workbook, `TOEIC_${folderTag}_${today}.xlsx`);
     };
 
     window.toggleMemorized = async function(id, currentState) {
@@ -546,8 +747,9 @@
     };
 
     function updateCounts() {
-      const total = words.length;
-      const mem = words.filter(w => w.memorized).length;
+      const baseWords = getListFolderWords();
+      const total = baseWords.length;
+      const mem = baseWords.filter(w => w.memorized).length;
       document.getElementById('countAll').textContent = total;
       document.getElementById('countMem').textContent = mem;
       document.getElementById('countUnmem').textContent = total - mem;
@@ -556,7 +758,7 @@
     window.renderList = function() {
       const container = document.getElementById('wordListContainer');
       const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
-      const filtered = words.filter(w => {
+      const filtered = getListFolderWords().filter(w => {
         if (currentFilter === 'memorized' && !w.memorized) return false;
         if (currentFilter === 'unmemorized' && w.memorized) return false;
         if (keyword && !w.word.toLowerCase().includes(keyword) && !w.meaning.toLowerCase().includes(keyword)) return false;
@@ -568,16 +770,24 @@
         return;
       }
 
+      const folderOptionsForRow = (selectedId) => [
+        `<option value="" ${!selectedId ? 'selected' : ''}>미분류</option>`,
+        ...folders.map(f => `<option value="${escapeHtml(f.id)}" ${selectedId === f.id ? 'selected' : ''}>${escapeHtml(f.name)}</option>`)
+      ].join('');
+
       container.innerHTML = filtered.map(item => `
-        <div class="bg-white p-3.5 rounded-2xl border ${item.memorized ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/80'} flex items-center justify-between gap-3 transition">
+        <div class="bg-white p-3.5 rounded-2xl border ${item.memorized ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200/80'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition">
           <div class="flex items-center gap-3 min-w-0 flex-1">
             <button onclick="speakText('${item.word.replace(/'/g, "\\'")}')" title="발음 듣기" class="w-10 h-10 shrink-0 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center text-base transition">🔊</button>
             <div class="min-w-0 flex-1">
-              <p onclick="this.classList.toggle('blur-sm')" class="font-bold text-base text-slate-900 truncate cursor-pointer ${hideWord ? 'blur-sm select-none' : ''}">${item.word}</p>
-              <p onclick="this.classList.toggle('blur-sm')" class="text-sm text-slate-600 truncate cursor-pointer ${hideMeaning ? 'blur-sm select-none' : ''}">${item.meaning}</p>
+              <p onclick="this.classList.toggle('blur-sm')" class="font-bold text-base text-slate-900 truncate cursor-pointer ${hideWord ? 'blur-sm select-none' : ''}">${escapeHtml(item.word)}</p>
+              <p onclick="this.classList.toggle('blur-sm')" class="text-sm text-slate-600 truncate cursor-pointer ${hideMeaning ? 'blur-sm select-none' : ''}">${escapeHtml(item.meaning)}</p>
             </div>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0 justify-end">
+            <select onchange="moveWordFolder('${item.id}', this.value)" aria-label="폴더 이동" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700 font-medium max-w-[110px]">
+              ${folderOptionsForRow(item.folderId || '')}
+            </select>
             <button onclick="toggleMemorized('${item.id}', ${item.memorized})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${item.memorized ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${item.memorized ? '암기됨' : '미암기'}</button>
             <button onclick="openEditModal('${item.id}')" class="p-1.5 text-slate-400 hover:text-indigo-600 text-sm transition" title="수정">✏️</button>
             <button onclick="deleteWord('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-500 text-xs transition" title="삭제">✕</button>
@@ -614,7 +824,10 @@
           ? 'py-2 rounded-lg bg-white text-indigo-600 shadow-sm transition'
           : 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition';
       });
-      if (tab === 'card') renderCard(true);
+      if (tab === 'card') {
+        renderFolderSelectors();
+        renderCard(true);
+      }
       if (tab === 'quiz') generateQuiz();
     };
 
@@ -622,11 +835,14 @@
       const box = document.getElementById('flashcardBox');
       if (resetFlip) box.classList.remove('flipped');
 
+      const pool = getCardWords();
       const frontEl = document.getElementById('cardFrontWord');
       const backEl = document.getElementById('cardBackMeaning');
+      const badgeEl = document.getElementById('cardFolderBadge');
+      badgeEl.textContent = activeCardFolder === 'all' ? '전체' : getFolderName(activeCardFolder);
 
-      if (words.length === 0) {
-        frontEl.textContent = '단어를 먼저 추가하세요';
+      if (pool.length === 0) {
+        frontEl.textContent = '선택한 폴더에 단어가 없습니다';
         backEl.textContent = '-';
         frontEl.classList.remove('blur-md', 'select-none');
         backEl.classList.remove('blur-md', 'select-none');
@@ -634,10 +850,10 @@
         return;
       }
 
-      if (cardIndex >= words.length) cardIndex = 0;
-      if (cardIndex < 0) cardIndex = words.length - 1;
+      if (cardIndex >= pool.length) cardIndex = 0;
+      if (cardIndex < 0) cardIndex = pool.length - 1;
 
-      const cur = words[cardIndex];
+      const cur = pool[cardIndex];
       frontEl.textContent = cur.word;
       backEl.textContent = cur.meaning;
 
@@ -646,7 +862,7 @@
       backEl.classList.toggle('blur-md', hideMeaning);
       backEl.classList.toggle('select-none', hideMeaning);
 
-      document.getElementById('cardProgress').textContent = `${cardIndex + 1} / ${words.length}`;
+      document.getElementById('cardProgress').textContent = `${cardIndex + 1} / ${pool.length}`;
       const memBtn = document.getElementById('btnCardMem');
       memBtn.textContent = cur.memorized ? '암기 해제' : '암기 완료';
       memBtn.className = cur.memorized
@@ -657,39 +873,50 @@
     window.flipCard = () => document.getElementById('flashcardBox').classList.toggle('flipped');
 
     window.manualNextCard = () => {
-      if (words.length === 0) return;
-      cardIndex = (cardIndex + 1) % words.length;
+      const pool = getCardWords();
+      if (pool.length === 0) return;
+      cardIndex = (cardIndex + 1) % pool.length;
       renderCard(true);
       if (isAutoPlaying) startAutoPlay();
     };
 
     window.manualPrevCard = () => {
-      if (words.length === 0) return;
-      cardIndex = (cardIndex - 1 + words.length) % words.length;
+      const pool = getCardWords();
+      if (pool.length === 0) return;
+      cardIndex = (cardIndex - 1 + pool.length) % pool.length;
       renderCard(true);
       if (isAutoPlaying) startAutoPlay();
     };
 
-    window.speakCurrentCardOnce = () => { if (words[cardIndex]) speakText(words[cardIndex].word); };
+    window.speakCurrentCardOnce = () => {
+      const pool = getCardWords();
+      if (pool[cardIndex]) speakText(pool[cardIndex].word);
+    };
+
     window.toggleCurrentCardMemorized = () => {
-      if (words[cardIndex]) toggleMemorized(words[cardIndex].id, words[cardIndex].memorized);
+      const pool = getCardWords();
+      if (pool[cardIndex]) toggleMemorized(pool[cardIndex].id, pool[cardIndex].memorized);
     };
 
     function generateQuiz() {
       const optionsEl = document.getElementById('quizOptions');
-      if (words.length < 4) {
+      const pool = getListFolderWords();
+      const folderLabel = activeListFolder === 'all' ? '전체 단어' : getFolderName(activeListFolder);
+      document.getElementById('quizFolderLabel').textContent = `${folderLabel} 퀴즈 (최소 4단어 필요)`;
+
+      if (pool.length < 4) {
         document.getElementById('quizWord').textContent = '단어 4개 이상 필요';
-        optionsEl.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">단어 목록에서 최소 4개 이상의 단어를 먼저 등록해 주세요.</p>`;
+        optionsEl.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">선택한 폴더에 최소 4개 이상의 단어를 먼저 등록해 주세요.</p>`;
         return;
       }
-      const shuffled = [...words].sort(() => Math.random() - 0.5);
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
       currentQuizWord = shuffled[0];
       const choices = shuffled.slice(0, 4).sort(() => Math.random() - 0.5);
       document.getElementById('quizWord').textContent = currentQuizWord.word;
       speakText(currentQuizWord.word);
 
       optionsEl.innerHTML = choices.map(c => `
-        <button onclick="checkQuizAnswer('${c.id}', this)" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-sm font-semibold text-slate-700 transition">${c.meaning}</button>
+        <button onclick="checkQuizAnswer('${c.id}', this)" class="w-full p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 text-sm font-semibold text-slate-700 transition">${escapeHtml(c.meaning)}</button>
       `).join('');
     }
 
@@ -715,15 +942,18 @@
       if (!val) return alert('동기화 코드를 입력하세요.');
       stopAutoPlay();
       syncCode = val;
+      activeListFolder = 'all';
+      activeCardFolder = 'all';
+      cardIndex = 0;
       localStorage.setItem('toeic_sync_code', syncCode);
       closeSyncModal();
-      subscribeWords();
+      subscribeRoom();
     };
 
     window.openBulkModal = () => document.getElementById('bulkModal').classList.remove('hidden');
     window.closeBulkModal = () => document.getElementById('bulkModal').classList.add('hidden');
 
-    subscribeWords();
+    subscribeRoom();
   </script>
 </body>
 </html>
